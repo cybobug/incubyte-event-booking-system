@@ -37,3 +37,11 @@ class NotFoundException(AppException):
     def __init__(self, message: str = "Resource not found") -> None:
         super().__init__(message=message, status_code=404)
 
+
+class BadRequestException(AppException):
+    """Raised when a business rule or input validation fails (HTTP 400)."""
+
+    def __init__(self, message: str = "Bad request") -> None:
+        super().__init__(message=message, status_code=400)
+
+

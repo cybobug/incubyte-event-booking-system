@@ -1,4 +1,4 @@
-"""Application-level base exceptions."""
+"""Application-level domain and HTTP-mapped exceptions."""
 
 
 class AppException(Exception):
@@ -8,3 +8,24 @@ class AppException(Exception):
         self.message = message
         self.status_code = status_code
         super().__init__(message)
+
+
+class ConflictException(AppException):
+    """Raised when a resource conflicts with existing state (HTTP 409)."""
+
+    def __init__(self, message: str = "Resource conflict") -> None:
+        super().__init__(message=message, status_code=409)
+
+
+class UnauthorizedException(AppException):
+    """Raised when authentication fails or is missing (HTTP 401)."""
+
+    def __init__(self, message: str = "Unauthorized") -> None:
+        super().__init__(message=message, status_code=401)
+
+
+class ForbiddenException(AppException):
+    """Raised when an authenticated user lacks required permissions (HTTP 403)."""
+
+    def __init__(self, message: str = "Forbidden") -> None:
+        super().__init__(message=message, status_code=403)

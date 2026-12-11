@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from typing import Any, Protocol
 
-from app.core.exceptions import ConflictException, NotFoundException
+from app.core.exceptions import DuplicateEntityError, EntityNotFoundError
 from app.models.event import Event
 from app.schemas.event import EventCreateRequest, EventUpdateRequest
 
@@ -53,9 +53,9 @@ class EventService:
         self._event_repository = event_repository
 
     def create_event(self, payload: EventCreateRequest) -> Event:
-        """Create a new event, rejecting duplicate event_code with 409 Conflict."""
+        """Create a new event, rejecting duplicate event_code."""
         if self._event_repository.get_by_code(payload.event_code) is not None:
-            raise ConflictException("An event with this event_code already exists")
+            raise DuplicateEntityError("An event with this event_code already exists")
 
         return self._event_repository.create(
             event_code=payload.event_code,
@@ -94,10 +94,10 @@ class EventService:
         )
 
     def get_event(self, event_id: int) -> Event:
-        """Fetch an event by ID or raise 404 NotFoundException."""
+        """Fetch an event by ID or raise EntityNotFoundError."""
         event = self._event_repository.get_by_id(event_id)
         if event is None:
-            raise NotFoundException("Event not found")
+            raise EntityNotFoundError("Event not found")
         return event
 
     def update_event(self, event_id: int, payload: EventUpdateRequest) -> Event:
@@ -109,7 +109,9 @@ class EventService:
         if new_code is not None and new_code != event.event_code:
             existing = self._event_repository.get_by_code(new_code)
             if existing is not None:
-                raise ConflictException("An event with this event_code already exists")
+                raise DuplicateEntityError(
+                    "An event with this event_code already exists"
+                )
 
         return self._event_repository.update(event, updates)
 

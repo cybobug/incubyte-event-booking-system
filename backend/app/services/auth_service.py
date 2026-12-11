@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from app.core.exceptions import ConflictException, UnauthorizedException
+from app.core.exceptions import AuthenticationError, DuplicateEntityError
 from app.core.security import create_access_token, hash_password, verify_password
 from app.models.user import User
 from app.schemas.auth import (
@@ -35,10 +35,10 @@ class AuthService:
         self._user_repository = user_repository
 
     def register(self, payload: UserRegisterRequest) -> User:
-        """Register a new user, rejecting duplicate emails with 409 Conflict."""
+        """Register a new user, rejecting duplicate emails."""
         existing = self._user_repository.get_by_email(payload.email)
         if existing is not None:
-            raise ConflictException("A user with this email already exists")
+            raise DuplicateEntityError("A user with this email already exists")
 
         return self._user_repository.create(
             name=payload.name,
@@ -51,7 +51,7 @@ class AuthService:
         """Authenticate user credentials and issue a JWT bearer token."""
         user = self._user_repository.get_by_email(payload.email)
         if user is None or not verify_password(payload.password, user.hashed_password):
-            raise UnauthorizedException("Invalid email or password")
+            raise AuthenticationError("Invalid email or password")
 
         access_token = create_access_token(subject=str(user.id), role=user.role)
         return TokenResponse(

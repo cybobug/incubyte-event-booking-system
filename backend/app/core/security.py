@@ -10,7 +10,7 @@ from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.exceptions import ForbiddenException, UnauthorizedException
+from app.core.exceptions import AuthenticationError, PermissionDeniedError
 from app.database import get_db
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
@@ -49,7 +49,7 @@ def create_access_token(
 
 
 def decode_access_token(token: str) -> dict[str, Any]:
-    """Decode and validate a JWT access token, raising UnauthorizedException on failure."""
+    """Decode and validate a JWT access token, raising AuthenticationError on failure."""
     try:
         payload = jwt.decode(
             token,
@@ -57,10 +57,10 @@ def decode_access_token(token: str) -> dict[str, Any]:
             algorithms=[settings.ALGORITHM],
         )
     except jwt.InvalidTokenError as exc:
-        raise UnauthorizedException("Invalid or expired authentication token") from exc
+        raise AuthenticationError("Invalid or expired authentication token") from exc
 
     if not isinstance(payload, dict) or "sub" not in payload:
-        raise UnauthorizedException("Invalid authentication token payload")
+        raise AuthenticationError("Invalid authentication token payload")
     return payload
 
 
@@ -70,22 +70,22 @@ def get_current_user(
 ) -> User:
     """FastAPI dependency returning the authenticated User or raising 401."""
     if credentials is None or credentials.scheme.lower() != "bearer":
-        raise UnauthorizedException("Authentication credentials were not provided")
+        raise AuthenticationError("Authentication credentials were not provided")
 
     payload = decode_access_token(credentials.credentials)
     try:
         user_id = int(payload["sub"])
     except (TypeError, ValueError) as exc:
-        raise UnauthorizedException("Invalid authentication token subject") from exc
+        raise AuthenticationError("Invalid authentication token subject") from exc
 
     user = UserRepository(db).get_by_id(user_id)
     if user is None:
-        raise UnauthorizedException("Authenticated user no longer exists")
+        raise AuthenticationError("Authenticated user no longer exists")
     return user
 
 
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
     """FastAPI dependency ensuring the authenticated user has the 'admin' role."""
     if current_user.role != "admin":
-        raise ForbiddenException("Administrator privileges required")
+        raise PermissionDeniedError("Administrator privileges required")
     return current_user

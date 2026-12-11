@@ -4,9 +4,11 @@ from datetime import UTC, datetime
 from typing import Protocol
 
 from app.core.exceptions import (
-    BadRequestException,
-    ForbiddenException,
-    NotFoundException,
+    EntityNotFoundError,
+    InsufficientSeatsError,
+    InvalidBookingStateError,
+    InvalidInputError,
+    PermissionDeniedError,
 )
 from app.models.booking import Booking
 from app.models.event import Event
@@ -15,7 +17,7 @@ from app.models.event import Event
 def _validate_positive_int(value: int | float, field_name: str) -> int:
     """Validate that a numeric input is a strictly positive integer."""
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
-        raise BadRequestException(f"{field_name} must be a positive integer")
+        raise InvalidInputError(f"{field_name} must be a positive integer")
     return value
 
 
@@ -56,13 +58,13 @@ class BookingService:
 
         event = self._booking_repository.get_event_by_id(event_id)
         if event is None:
-            raise NotFoundException("Event not found")
+            raise EntityNotFoundError("Event not found")
 
         if event.date_time <= datetime.now(UTC):
-            raise BadRequestException("Cannot book tickets for a past event")
+            raise InvalidBookingStateError("Cannot book tickets for a past event")
 
         if ticket_count > event.seats_available:
-            raise BadRequestException("Not enough seats available")
+            raise InsufficientSeatsError("Not enough seats available")
 
         total_price = round(event.ticket_price * ticket_count, 2)
         booking = self._booking_repository.create_booking_atomic(
@@ -72,7 +74,7 @@ class BookingService:
             total_price=total_price,
         )
         if booking is None:
-            raise BadRequestException("Not enough seats available")
+            raise InsufficientSeatsError("Not enough seats available")
         return booking
 
     def add_seats(self, *, event_id: int, seats: int | float) -> Event:
@@ -82,7 +84,7 @@ class BookingService:
             event_id, seat_count
         )
         if updated_event is None:
-            raise NotFoundException("Event not found")
+            raise EntityNotFoundError("Event not found")
         return updated_event
 
     def list_user_bookings(self, user_id: int) -> list[Booking]:
@@ -93,16 +95,18 @@ class BookingService:
         """Cancel a confirmed booking before the event starts and restore seats."""
         booking = self._booking_repository.get_by_id(booking_id)
         if booking is None:
-            raise NotFoundException("Booking not found")
+            raise EntityNotFoundError("Booking not found")
 
         if booking.user_id != user_id:
-            raise ForbiddenException("You do not have permission to cancel this booking")
+            raise PermissionDeniedError(
+                "You do not have permission to cancel this booking"
+            )
 
         if booking.status == "cancelled":
-            raise BadRequestException("Booking is already cancelled")
+            raise InvalidBookingStateError("Booking is already cancelled")
 
         if booking.event.date_time <= datetime.now(UTC):
-            raise BadRequestException(
+            raise InvalidBookingStateError(
                 "Cannot cancel booking after the event has started"
             )
 

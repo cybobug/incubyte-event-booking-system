@@ -29,3 +29,11 @@ class ForbiddenException(AppException):
 
     def __init__(self, message: str = "Forbidden") -> None:
         super().__init__(message=message, status_code=403)
+
+
+class NotFoundException(AppException):
+    """Raised when a requested resource does not exist (HTTP 404)."""
+
+    def __init__(self, message: str = "Resource not found") -> None:
+        super().__init__(message=message, status_code=404)
+

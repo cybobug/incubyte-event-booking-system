@@ -1,5 +1,8 @@
 """FastAPI application entrypoint."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -16,9 +19,11 @@ from app.core.exceptions import (
     InvalidInputError,
     PermissionDeniedError,
 )
+from app.database import Base, engine
 from app.routers.auth import router as auth_router
 from app.routers.bookings import router as bookings_router
 from app.routers.events import router as events_router
+from seed import seed_database
 
 DOMAIN_EXCEPTION_STATUS_MAP: dict[type[DomainError], int] = {
     DuplicateEntityError: status.HTTP_409_CONFLICT,
@@ -45,9 +50,17 @@ def _register_exception_handlers(application: FastAPI) -> None:
         )
 
 
+@asynccontextmanager
+async def lifespan(_application: FastAPI) -> AsyncIterator[None]:
+    """Ensure tables exist and demo seed data is populated on startup."""
+    Base.metadata.create_all(bind=engine)
+    seed_database()
+    yield
+
+
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application instance."""
-    application = FastAPI(title=settings.APP_NAME)
+    application = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
 
     application.add_middleware(
         CORSMiddleware,

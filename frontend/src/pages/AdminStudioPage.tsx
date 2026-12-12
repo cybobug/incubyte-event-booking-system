@@ -208,42 +208,92 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
     }
   };
 
+  const totalEvents = events.length;
+  const totalAvailableSeats = events.reduce(
+    (sum, event) => sum + event.seats_available,
+    0,
+  );
+  const soldOutEvents = events.filter(
+    (event) => event.seats_available === 0,
+  ).length;
+  const lowestTicketPrice =
+    events.length > 0
+      ? Math.min(...events.map((event) => event.ticket_price))
+      : null;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Admin Studio
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Create, edit, delete events, and top up seat inventory
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateModal}
-          className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+          className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
         >
           + Create Event
         </button>
       </div>
 
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+            Total Events
+          </p>
+          <p className="mt-1.5 text-2xl font-extrabold text-slate-900 dark:text-white">
+            {totalEvents}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+            Total Available Seats
+          </p>
+          <p className="mt-1.5 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+            {totalAvailableSeats.toLocaleString()}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+            Sold Out Events
+          </p>
+          <p className="mt-1.5 text-2xl font-extrabold text-rose-600 dark:text-rose-400">
+            {soldOutEvents}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+            Lowest Ticket Price
+          </p>
+          <p className="mt-1.5 text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">
+            {lowestTicketPrice !== null
+              ? formatCurrency(lowestTicketPrice)
+              : '—'}
+          </p>
+        </div>
+      </div>
+
       {isLoading ? (
-        <div className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <div className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-base font-semibold text-slate-800">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900">
+          <p className="text-base font-semibold text-slate-800 dark:text-slate-100">
             No events configured
           </p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Click &ldquo;Create Event&rdquo; to publish your first event.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+            <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
+              <thead className="bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:bg-slate-800/60 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3.5">Event</th>
                   <th className="px-4 py-3.5">Category</th>
@@ -253,17 +303,22 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                   <th className="px-4 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {events.map((event) => (
-                  <tr key={event.id} className="hover:bg-slate-50/70">
+                  <tr
+                    key={event.id}
+                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
+                  >
                     <td className="px-4 py-3.5">
-                      <span className="inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600">
+                      <span className="inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         {event.event_code}
                       </span>
-                      <p className="mt-1 font-semibold text-slate-900">
+                      <p className="mt-1 font-semibold text-slate-900 dark:text-white">
                         {event.name}
                       </p>
-                      <p className="text-xs text-slate-500">{event.venue}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {event.venue}
+                      </p>
                     </td>
                     <td className="px-4 py-3.5">
                       <span
@@ -272,14 +327,14 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                         {event.category}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-slate-600">
+                    <td className="px-4 py-3.5 text-slate-600 dark:text-slate-300">
                       {formatDateTime(event.date_time)}
                     </td>
-                    <td className="px-4 py-3.5 font-semibold text-slate-900">
+                    <td className="px-4 py-3.5 font-semibold text-slate-900 dark:text-white">
                       {formatCurrency(event.ticket_price)}
                     </td>
                     <td className="px-4 py-3.5">
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-slate-900 dark:text-white">
                         {event.seats_available}
                       </span>
                     </td>
@@ -291,14 +346,14 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                             setSeatTarget(event);
                             setSeatsToAdd('25');
                           }}
-                          className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                          className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300 dark:hover:bg-emerald-950"
                         >
                           + Seats
                         </button>
                         <button
                           type="button"
                           onClick={() => openEditModal(event)}
-                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                         >
                           Edit
                         </button>
@@ -314,7 +369,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                             <button
                               type="button"
                               onClick={() => setDeletingId(null)}
-                              className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-100"
+                              className="rounded-lg border border-slate-200 px-2 py-1 text-xs text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                             >
                               Cancel
                             </button>
@@ -323,7 +378,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                           <button
                             type="button"
                             onClick={() => setDeletingId(event.id)}
-                            className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                            className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-950"
                           >
                             Delete
                           </button>
@@ -340,23 +395,23 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
 
       {showFormModal && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="event-form-title"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-4 flex items-center justify-between">
               <h2
                 id="event-form-title"
-                className="text-lg font-bold text-slate-900"
+                className="text-lg font-bold text-slate-900 dark:text-white"
               >
                 {editingEvent ? 'Edit Event' : 'Create New Event'}
               </h2>
               <button
                 type="button"
                 onClick={() => setShowFormModal(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
               >
                 ✕
               </button>
@@ -367,7 +422,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                 <div>
                   <label
                     htmlFor="evt-code"
-                    className="mb-1 block text-xs font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
                     Event Code
                   </label>
@@ -383,14 +438,14 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                       }))
                     }
                     placeholder="CON-2027-03"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="evt-category"
-                    className="mb-1 block text-xs font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
                     Category
                   </label>
@@ -400,7 +455,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, category: e.target.value }))
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm capitalize outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 capitalize outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   >
                     {CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -414,7 +469,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
               <div>
                 <label
                   htmlFor="evt-name"
-                  className="mb-1 block text-xs font-medium text-slate-700"
+                  className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
                   Event Name
                 </label>
@@ -427,14 +482,14 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                     setForm((prev) => ({ ...prev, name: e.target.value }))
                   }
                   placeholder="World Tech Expo"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="evt-venue"
-                  className="mb-1 block text-xs font-medium text-slate-700"
+                  className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
                   Venue
                 </label>
@@ -447,14 +502,14 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                     setForm((prev) => ({ ...prev, venue: e.target.value }))
                   }
                   placeholder="Grand Convention Center"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="evt-datetime"
-                  className="mb-1 block text-xs font-medium text-slate-700"
+                  className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
                   Date &amp; Time
                 </label>
@@ -466,7 +521,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, date_time: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
 
@@ -474,7 +529,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                 <div>
                   <label
                     htmlFor="evt-price"
-                    className="mb-1 block text-xs font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
                     Ticket Price ($)
                   </label>
@@ -491,13 +546,13 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                         ticket_price: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="evt-seats"
-                    className="mb-1 block text-xs font-medium text-slate-700"
+                    className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
                   >
                     Seats Available
                   </label>
@@ -514,7 +569,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                         seats_available: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   />
                 </div>
               </div>
@@ -523,7 +578,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                 <button
                   type="button"
                   onClick={() => setShowFormModal(false)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   Cancel
                 </button>
@@ -546,19 +601,19 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
 
       {seatTarget && (
         <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-seats-title"
         >
-          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
             <h2
               id="add-seats-title"
-              className="text-lg font-bold text-slate-900"
+              className="text-lg font-bold text-slate-900 dark:text-white"
             >
               Add Seats
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {seatTarget.name} (currently {seatTarget.seats_available} seats)
             </p>
 
@@ -566,7 +621,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
               <div>
                 <label
                   htmlFor="add-seats-count"
-                  className="mb-1 block text-xs font-medium text-slate-700"
+                  className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
                   Seats to add
                 </label>
@@ -578,7 +633,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                   required
                   value={seatsToAdd}
                   onChange={(e) => setSeatsToAdd(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                 />
               </div>
 
@@ -586,7 +641,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
                 <button
                   type="button"
                   onClick={() => setSeatTarget(null)}
-                  className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                  className="rounded-lg border border-slate-200 px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                 >
                   Cancel
                 </button>

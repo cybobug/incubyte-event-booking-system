@@ -6,11 +6,7 @@ import {
   type EventSearchParams,
 } from '../api/events';
 import { BookingModal } from '../components/BookingModal';
-import {
-  formatCurrency,
-  formatDateTime,
-  getCategoryBadgeClass,
-} from '../utils/format';
+import { EventCard } from '../components/EventCard';
 
 interface EventsDashboardPageProps {
   onNotify: (type: 'success' | 'error', text: string) => void;
@@ -26,7 +22,13 @@ const INITIAL_FILTERS: EventSearchParams = {
   max_price: '',
 };
 
-const CATEGORIES = ['All', 'concert', 'conference', 'sports', 'theatre'];
+const QUICK_CATEGORIES: { value: string; label: string }[] = [
+  { value: 'All', label: 'All Events' },
+  { value: 'concert', label: 'Concert' },
+  { value: 'conference', label: 'Conference' },
+  { value: 'sports', label: 'Sports' },
+  { value: 'theatre', label: 'Theatre' },
+];
 
 function hasActiveFilters(filters: EventSearchParams): boolean {
   return Boolean(
@@ -99,14 +101,19 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
     void fetchEvents(filters);
   };
 
+  const handleCategoryPillClick = (categoryValue: string) => {
+    const nextFilters = { ...filters, category: categoryValue };
+    setFilters(nextFilters);
+    void fetchEvents(nextFilters);
+  };
+
   const handleReset = () => {
     setFilters(INITIAL_FILTERS);
     void fetchEvents(INITIAL_FILTERS);
   };
 
-  const handleBookingSuccess = (ticketsBooked: number) => {
+  const handleBookingCompleted = (ticketsBooked: number) => {
     const eventName = selectedEvent?.name ?? 'event';
-    setSelectedEvent(null);
     onNotify(
       'success',
       `Booked ${ticketsBooked} ticket${ticketsBooked > 1 ? 's' : ''} for ${eventName}!`,
@@ -116,29 +123,52 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Upcoming Events
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Discover concerts, conferences, sports, and theatre near you
-          </p>
+      <section className="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-slate-100 px-6 py-8 text-slate-900 shadow-sm sm:px-8 sm:py-10 dark:border-slate-800 dark:from-slate-900 dark:via-indigo-950 dark:to-slate-900 dark:text-white dark:shadow-xl">
+        <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-100 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-700 uppercase dark:border-indigo-400/30 dark:bg-indigo-500/20 dark:text-indigo-300">
+              Live Box Office
+            </span>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+              Discover Unforgettable Live Events
+            </h1>
+            <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-300">
+              Book verified seats in seconds across concerts, tech conferences,
+              championship sports, and theatre premieres.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {QUICK_CATEGORIES.map((pill) => {
+              const isActive = (filters.category ?? 'All') === pill.value;
+              return (
+                <button
+                  key={pill.value}
+                  type="button"
+                  onClick={() => handleCategoryPillClick(pill.value)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                    isActive
+                      ? 'bg-indigo-600 text-white shadow-md dark:bg-white dark:text-slate-900'
+                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-indigo-50 dark:border-white/20 dark:bg-white/10 dark:text-white/90 dark:hover:bg-white/20'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-        <span className="text-xs font-medium text-slate-500">
-          {events.length} event{events.length === 1 ? '' : 's'} shown
-        </span>
-      </div>
+      </section>
 
       <form
         onSubmit={handleSearchSubmit}
-        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+        className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label
               htmlFor="filter-name"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               Event name
             </label>
@@ -150,14 +180,14 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
                 setFilters((prev) => ({ ...prev, name: e.target.value }))
               }
               placeholder="Search by name..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400"
             />
           </div>
 
           <div>
             <label
               htmlFor="filter-venue"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               Venue
             </label>
@@ -169,14 +199,14 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
                 setFilters((prev) => ({ ...prev, venue: e.target.value }))
               }
               placeholder="Filter by venue..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400"
             />
           </div>
 
           <div>
             <label
               htmlFor="filter-category"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               Category
             </label>
@@ -186,11 +216,11 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, category: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm capitalize outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 capitalize outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
-              {CATEGORIES.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
+              {QUICK_CATEGORIES.map((cat) => (
+                <option key={cat.value} value={cat.value}>
+                  {cat.value}
                 </option>
               ))}
             </select>
@@ -200,7 +230,7 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
             <div>
               <label
                 htmlFor="filter-min-price"
-                className="mb-1 block text-xs font-medium text-slate-600"
+                className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
               >
                 Min Price ($)
               </label>
@@ -214,13 +244,13 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
                   setFilters((prev) => ({ ...prev, min_price: e.target.value }))
                 }
                 placeholder="0"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400"
               />
             </div>
             <div>
               <label
                 htmlFor="filter-max-price"
-                className="mb-1 block text-xs font-medium text-slate-600"
+                className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
               >
                 Max Price ($)
               </label>
@@ -234,7 +264,7 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
                   setFilters((prev) => ({ ...prev, max_price: e.target.value }))
                 }
                 placeholder="500"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400"
               />
             </div>
           </div>
@@ -242,7 +272,7 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
           <div>
             <label
               htmlFor="filter-start-date"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               Start Date
             </label>
@@ -253,14 +283,14 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, start_date: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
 
           <div>
             <label
               htmlFor="filter-end-date"
-              className="mb-1 block text-xs font-medium text-slate-600"
+              className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               End Date
             </label>
@@ -271,7 +301,7 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, end_date: e.target.value }))
               }
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
           </div>
 
@@ -285,7 +315,7 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
             <button
               type="button"
               onClick={handleReset}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               Reset
             </button>
@@ -293,116 +323,49 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
         </div>
       </form>
 
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+          Showing {events.length} upcoming event{events.length === 1 ? '' : 's'}
+        </span>
+      </div>
+
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
         >
           {error}
         </div>
       )}
 
       {isLoading ? (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((n) => (
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((n) => (
             <div
               key={n}
-              className="h-56 animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
+              className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
             />
           ))}
         </div>
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-base font-semibold text-slate-800">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center dark:border-slate-700 dark:bg-slate-900">
+          <p className="text-base font-semibold text-slate-800 dark:text-slate-100">
             No matching events found
           </p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Try adjusting your search filters or reset to see all upcoming events.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {events.map((event) => {
-            const hasStarted =
-              new Date(event.date_time).getTime() <= nowMs;
-            const isSoldOut = event.seats_available === 0;
-            const isDisabled = hasStarted || isSoldOut;
-
-            let buttonLabel = 'Book';
-            if (hasStarted) buttonLabel = 'Event Started';
-            else if (isSoldOut) buttonLabel = 'Sold Out';
-
-            return (
-              <article
-                key={event.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-200 hover:shadow-md"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-600">
-                      {event.event_code}
-                    </span>
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${getCategoryBadgeClass(event.category)}`}
-                    >
-                      {event.category}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-3 text-lg font-bold text-slate-900">
-                    {event.name}
-                  </h2>
-
-                  <dl className="mt-3 space-y-1.5 text-sm text-slate-600">
-                    <div className="flex items-center gap-2">
-                      <dt className="sr-only">Venue</dt>
-                      <dd className="truncate font-medium text-slate-700">
-                        {event.venue}
-                      </dd>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <dt className="sr-only">Date and Time</dt>
-                      <dd>{formatDateTime(event.date_time)}</dd>
-                    </div>
-                  </dl>
-                </div>
-
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-lg font-bold text-slate-900">
-                        {formatCurrency(event.ticket_price)}
-                      </p>
-                      <p
-                        className={`text-xs font-medium ${
-                          isSoldOut
-                            ? 'text-rose-600'
-                            : event.seats_available <= 10
-                              ? 'text-amber-600'
-                              : 'text-emerald-600'
-                        }`}
-                      >
-                        {event.seats_available} seats remaining
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      disabled={isDisabled}
-                      onClick={() => setSelectedEvent(event)}
-                      className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                        isDisabled
-                          ? 'cursor-not-allowed bg-slate-100 text-slate-400'
-                          : 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700'
-                      }`}
-                    >
-                      {buttonLabel}
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {events.map((event) => (
+            <EventCard
+              key={event.id}
+              event={event}
+              nowMs={nowMs}
+              onBook={setSelectedEvent}
+            />
+          ))}
         </div>
       )}
 
@@ -410,7 +373,7 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
         <BookingModal
           event={selectedEvent}
           onClose={() => setSelectedEvent(null)}
-          onSuccess={handleBookingSuccess}
+          onBooked={handleBookingCompleted}
           onError={(msg) => onNotify('error', msg)}
         />
       )}

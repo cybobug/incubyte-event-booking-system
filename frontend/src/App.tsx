@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navbar, type AppView } from './components/Navbar';
 import { ToastContainer, type ToastMessage } from './components/Toast';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { useAuth } from './context/useAuth';
 import { AdminStudioPage } from './pages/AdminStudioPage';
 import { EventsDashboardPage } from './pages/EventsDashboardPage';
@@ -64,9 +65,9 @@ function AuthenticatedShell() {
     activeView === 'admin' && !isAdmin ? 'events' : activeView;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 transition-colors duration-200 dark:bg-slate-950">
       <Navbar activeView={resolvedView} onNavigate={navigate} />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10">
         {resolvedView === 'events' && <EventsDashboardPage onNotify={notify} />}
         {resolvedView === 'bookings' && <MyBookingsPage onNotify={notify} />}
         {resolvedView === 'admin' && <AdminStudioPage onNotify={notify} />}
@@ -93,9 +94,11 @@ function AuthGate() {
 
 export function App() {
   return (
-    <AuthProvider>
-      <AuthGate />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <AuthGate />
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

@@ -290,9 +290,93 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
+        <>
+          <div className="space-y-3 md:hidden">
+            {events.map((event) => (
+              <article
+                key={event.id}
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="inline-block rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {event.event_code}
+                    </span>
+                    <h2 className="mt-1 font-semibold text-slate-900 dark:text-white">
+                      {event.name}
+                    </h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {event.venue} • {formatDateTime(event.date_time)}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${getCategoryBadgeClass(event.category)}`}
+                  >
+                    {event.category}
+                  </span>
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
+                  <span className="font-semibold text-slate-900 dark:text-white">
+                    {formatCurrency(event.ticket_price)}
+                  </span>
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    {event.seats_available} seats
+                  </span>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSeatTarget(event);
+                      setSeatsToAdd('25');
+                    }}
+                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300"
+                  >
+                    + Seats
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(event)}
+                    className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    Edit
+                  </button>
+                  {deletingId === event.id ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(event)}
+                        className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white"
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeletingId(null)}
+                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setDeletingId(event.id)}
+                      className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:block dark:border-slate-800 dark:bg-slate-900">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
               <thead className="bg-slate-50 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:bg-slate-800/60 dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3.5">Event</th>
@@ -391,6 +475,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {showFormModal && (
@@ -400,7 +485,7 @@ export function AdminStudioPage({ onNotify }: AdminStudioPageProps) {
           aria-modal="true"
           aria-labelledby="event-form-title"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6 dark:border-slate-800 dark:bg-slate-900">
             <div className="mb-4 flex items-center justify-between">
               <h2
                 id="event-form-title"

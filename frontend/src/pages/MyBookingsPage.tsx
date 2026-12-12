@@ -218,6 +218,14 @@ export function MyBookingsPage({ onNotify }: MyBookingsPageProps) {
                 <div className="relative flex items-center justify-center border-t border-dashed border-slate-300 md:border-t-0 md:border-l dark:border-slate-700">
                   <span
                     aria-hidden="true"
+                    className="absolute top-0 left-0 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-slate-50 md:hidden dark:border-slate-800 dark:bg-slate-950"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 right-0 h-5 w-5 translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-slate-50 md:hidden dark:border-slate-800 dark:bg-slate-950"
+                  />
+                  <span
+                    aria-hidden="true"
                     className="hidden h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-200 bg-slate-50 md:absolute md:top-0 md:left-0 md:block dark:border-slate-800 dark:bg-slate-950"
                   />
                   <span

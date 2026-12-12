@@ -49,6 +49,7 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   const fetchEvents = useCallback(async (activeFilters: EventSearchParams) => {
     setIsLoading(true);
@@ -123,13 +124,13 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-slate-100 px-6 py-8 text-slate-900 shadow-sm sm:px-8 sm:py-10 dark:border-slate-800 dark:from-slate-900 dark:via-indigo-950 dark:to-slate-900 dark:text-white dark:shadow-xl">
-        <div className="relative z-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+      <section className="relative overflow-hidden rounded-3xl border border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-slate-100 px-5 py-6 text-slate-900 shadow-sm sm:px-8 sm:py-10 dark:border-slate-800 dark:from-slate-900 dark:via-indigo-950 dark:to-slate-900 dark:text-white dark:shadow-xl">
+        <div className="relative z-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-100 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-700 uppercase dark:border-indigo-400/30 dark:bg-indigo-500/20 dark:text-indigo-300">
               Live Box Office
             </span>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
+            <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white">
               Discover Unforgettable Live Events
             </h1>
             <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-slate-300">
@@ -164,8 +165,42 @@ export function EventsDashboardPage({ onNotify }: EventsDashboardPageProps) {
         onSubmit={handleSearchSubmit}
         className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+        <div className="flex items-center justify-between gap-2 md:hidden">
+          <div className="flex-1">
+            <label htmlFor="filter-name-mobile" className="sr-only">
+              Event name
+            </label>
+            <input
+              id="filter-name-mobile"
+              type="text"
+              value={filters.name ?? ''}
+              onChange={(e) =>
+                setFilters((prev) => ({ ...prev, name: e.target.value }))
+              }
+              placeholder="Search events by name..."
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowMobileFilters((prev) => !prev)}
+            aria-expanded={showMobileFilters}
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          >
+            {showMobileFilters ? 'Hide Filters' : 'Filters'}
+          </button>
+          <button
+            type="submit"
+            className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white"
+          >
+            Go
+          </button>
+        </div>
+
+        <div
+          className={`${showMobileFilters ? 'mt-3 grid' : 'hidden md:grid'} grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4`}
+        >
+          <div className="hidden md:block">
             <label
               htmlFor="filter-name"
               className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400"

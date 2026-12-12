@@ -74,7 +74,7 @@ export function BookingModal({
         aria-modal="true"
         aria-labelledby="booking-confirmed-title"
       >
-        <div className="w-full max-w-md overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-2xl dark:border-emerald-900/60 dark:bg-slate-900">
+        <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-emerald-200 bg-white shadow-2xl dark:border-emerald-900/60 dark:bg-slate-900">
           <div className="bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-5 text-white">
             <div className="flex items-center justify-between">
               <span className="rounded-full bg-white/20 px-3 py-0.5 text-xs font-bold tracking-wide uppercase">
@@ -95,8 +95,8 @@ export function BookingModal({
             </p>
           </div>
 
-          <div className="p-6">
-            <div className="flex items-center justify-between gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
+          <div className="p-5 sm:p-6">
+            <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-center dark:border-slate-700 dark:bg-slate-800/60">
               <div className="space-y-1">
                 <span className="inline-block rounded bg-slate-200 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
                   {event.event_code}
@@ -164,7 +164,7 @@ export function BookingModal({
       aria-modal="true"
       aria-labelledby="booking-modal-title"
     >
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <span className="inline-block rounded-md bg-indigo-50 px-2.5 py-0.5 font-mono text-xs font-semibold text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
@@ -230,7 +230,7 @@ export function BookingModal({
               </div>
             </div>
 
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 Quick select:
               </span>

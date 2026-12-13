@@ -9,6 +9,7 @@ A full-stack Event Ticket Booking System built with **FastAPI**, **SQLAlchemy 2.
 - **Frontend (Vercel):** `https://your-frontend-app.vercel.app` *(update after deployment)*
 - **Backend API (Render):** `https://your-backend-api.onrender.com` *(update after deployment)*
 - **Interactive API Docs (Swagger UI):** `https://your-backend-api.onrender.com/docs`
+- **Walkthrough Demo Video:** [Watch Demo Video](#demo-video--screenshots) ([docs/demo/demo-video.webm](docs/demo/demo-video.webm))
 
 ### Demo Credentials (Pre-Seeded)
 
@@ -157,12 +158,25 @@ TOTAL                                      520     32    94%
 
 ---
 
-## Screenshots
+## Demo Video & Screenshots
 
-- **Events Dashboard & Search** — `docs/screenshots/dashboard.png`
-- **Ticket Booking Modal** — `docs/screenshots/booking-modal.png`
-- **My Bookings & Cancellation** — `docs/screenshots/my-bookings.png`
-- **Admin Studio** — `docs/screenshots/admin-studio.png`
+### Walkthrough Demo
+
+<video src="https://github.com/cybobug/incubyte-event-booking-system/raw/main/docs/demo/demo-video.webm" controls playsinline muted width="100%">
+  <p>Your browser or viewer does not support inline video. <a href="docs/demo/demo-video.webm">Watch / Download Demo Video (WebM)</a>.</p>
+</video>
+
+> **Direct file link:** [docs/demo/demo-video.webm](docs/demo/demo-video.webm) *(Tip: on GitHub, you can also drag & drop `demo-video.webm` directly into the GitHub README web editor if you want GitHub's native CDN video player.)*
+
+### Screenshots
+
+| View | Light Mode | Dark Mode |
+| :--- | :--- | :--- |
+| **Sign In** | ![Sign In Light](docs/screenshots/sign-in-light.png) | ![Sign In Dark](docs/screenshots/sign-in-dark.png) |
+| **Create Account** | — | ![Create Account Dark](docs/screenshots/create-account-dark.png) |
+| **Events Dashboard** | ![User Dashboard Light](docs/screenshots/user-dashboard-light.png) | ![Admin Dashboard Dark](docs/screenshots/admin-dashboard-dark.png) |
+| **My E-Tickets** | ![My Bookings Light](docs/screenshots/my-bookings-light.png) | — |
+| **Admin Studio** | — | ![Admin Studio Dark](docs/screenshots/admin-studio-dark.png) |
 
 ---
 

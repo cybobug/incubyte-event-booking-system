@@ -162,11 +162,9 @@ TOTAL                                      520     32    94%
 
 ### Walkthrough Demo
 
-<video src="https://github.com/cybobug/incubyte-event-booking-system/raw/main/docs/demo/demo-video.webm" controls playsinline muted width="100%">
-  <p>Your browser or viewer does not support inline video. <a href="docs/demo/demo-video.webm">Watch / Download Demo Video (WebM)</a>.</p>
-</video>
+![StagePass Walkthrough Demo](docs/demo/demo-preview.gif)
 
-> **Direct file link:** [docs/demo/demo-video.webm](docs/demo/demo-video.webm) *(Tip: on GitHub, you can also drag & drop `demo-video.webm` directly into the GitHub README web editor if you want GitHub's native CDN video player.)*
+> **Full-resolution video:** [docs/demo/demo-video.webm](docs/demo/demo-video.webm)
 
 ### Screenshots
 
